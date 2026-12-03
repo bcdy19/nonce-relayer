@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+/bin/
+e2e-logs/
+scenario-reports/
+load-logs/
+load-reports/
+web/node_modules/
+web/dist/
+sepolia-logs/

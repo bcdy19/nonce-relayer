@@ -1,0 +1,32 @@
+# Local stack: Postgres for the relayer state and Anvil as the chain.
+# Anvil mines a block every 2 seconds so transactions really wait in the mempool;
+# the fault scenarios change that at runtime (evm_setAutomine, evm_setIntervalMining).
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: relayer
+      POSTGRES_PASSWORD: relayer
+      POSTGRES_DB: nonce_relayer
+    ports:
+      - 127.0.0.1:54349:5432
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relayer -d nonce_relayer"]
+      interval: 2s
+      retries: 30
+
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:v1.5.1
+    entrypoint: ["anvil", "--host", "0.0.0.0", "--chain-id", "31337", "--block-time", "2"]
+    ports:
+      - 127.0.0.1:8546:8545
+    healthcheck:
+      test: ["CMD", "cast", "block-number", "--rpc-url", "http://127.0.0.1:8545"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres:
